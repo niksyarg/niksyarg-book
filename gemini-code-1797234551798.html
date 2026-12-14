@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 Books Challenge</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-done: #13221b;
+      --border: #262b36;
+      --border-done: #22543d;
+      --text: #e6e8ee;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --accent-soft: rgba(63, 185, 80, 0.14);
+      --tag-bg: #212631;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 32px 16px 64px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .counter {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-done);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: #212631;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2ea043, #3fb950);
+      transition: width 0.3s ease;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search {
+      flex: 1 1 240px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--accent);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      color: var(--text);
+      border-color: #3a4252;
+    }
+
+    .btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border-done);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #3a4252;
+    }
+
+    .card.done {
+      background: var(--card-done);
+      border-color: var(--border-done);
+    }
+
+    /* Красивая мини-обложка книги с корешком */
+    .cover {
+      width: 78px;
+      min-height: 112px;
+      border-radius: 4px 10px 10px 4px;
+      flex-shrink: 0;
+      position: relative;
+      padding: 8px 7px 8px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      overflow: hidden;
+      box-shadow:
+        inset 6px 0 10px rgba(0, 0, 0, 0.35),
+        inset -1px 0 0 rgba(255, 255, 255, 0.15),
+        0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .cover::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .cover-title {
+      font-size: 0.66rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .cover-bottom {
+      font-size: 0.58rem;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      padding-top: 3px;
+    }
+
+    .info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .category {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--tag-bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .card.done .status {
+      color: var(--accent);
+    }
+
+    .title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+
+    .author {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 0;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="top-row">
+        <h1>📚 Мой список: 100 книг</h1>
+        <div class="counter" id="counter">0 / 100 (0%)</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="hint">
+        Чтобы засчитать книгу, поменяй в коде <code>read: "no"</code> на <code>read: "yes"</code>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input
+        type="text"
+        id="searchInput"
+        class="search"
+        placeholder="Поиск по названию или автору..."
+      />
+      <div class="filters" id="statusFilters">
+        <button class="btn active" data-filter="all">Все</button>
+        <button class="btn" data-filter="unread">Не прочитано</button>
+        <button class="btn" data-filter="read">Прочитано</button>
+      </div>
+    </div>
+
+    <div class="controls" id="categoryFilters">
+      <button class="btn active" data-cat="Все">Все жанры</button>
+      <button class="btn" data-cat="Классика">Классика</button>
+      <button class="btn" data-cat="История">История</button>
+      <button class="btn" data-cat="Стратегия и власть">Стратегия и власть</button>
+      <button class="btn" data-cat="Психология и мышление">Психология и мышление</button>
+    </div>
+
+    <div class="grid" id="booksGrid"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // СПИСОК 100 КНИГ
+    // Прочитал книгу -> поменяй read: "no" на read: "yes" (или true)
+    // =========================================================================
+    const books = [
+      // --- КЛАССИКА (1–45) ---
+      { id: 1, title: "Преступление и наказание", author: "Фёдор Достоевский", category: "Классика", read: "no" },
+      { id: 2, title: "Идиот", author: "Фёдор Достоевский", category: "Классика", read: "no" },
+      { id: 3, title: "Братья Карамазовы", author: "Фёдор Достоевский", category: "Классика", read: "no" },
+      { id: 4, title: "Бесы", author: "Фёдор Достоевский", category: "Классика", read: "no" },
+      { id: 5, title: "Записки из подполья", author: "Фёдор Достоевский", category: "Классика", read: "no" },
+      { id: 6, title: "Смерть Ивана Ильича", author: "Лев Толстой", category: "Классика", read: "no" },
+      { id: 7, title: "Война и мир", author: "Лев Толстой", category: "Классика", read: "no" },
+      { id: 8, title: "Анна Каренина", author: "Лев Толстой", category: "Классика", read: "no" },
+      { id: 9, title: "Мастер и Маргарита", author: "Михаил Булгаков", category: "Классика", read: "no" },
+      { id: 10, title: "Собачье сердце", author: "Михаил Булгаков", category: "Классика", read: "no" },
+      { id: 11, title: "Герой нашего времени", author: "Михаил Лермонтов", category: "Классика", read: "no" },
+      { id: 12, title: "Евгений Онегин", author: "Александр Пушкин", category: "Классика", read: "no" },
+      { id: 13, title: "Капитанская дочка", author: "Александр Пушкин", category: "Классика", read: "no" },
+      { id: 14, title: "Мёртвые души", author: "Николай Гоголь", category: "Классика", read: "no" },
+      { id: 15, title: "Отцы и дети", author: "Иван Тургенев", category: "Классика", read: "no" },
+      { id: 16, title: "Палата № 6 и рассказы", author: "Антон Чехов", category: "Классика", read: "no" },
+      { id: 17, title: "Витязь в тигровой шкуре", author: "Шота Руставели", category: "Классика", read: "no" },
+      { id: 18, title: "1984", author: "Джордж Оруэлл", category: "Классика", read: "no" },
+      { id: 19, title: "Скотный двор", author: "Джордж Оруэлл", category: "Классика", read: "no" },
+      { id: 20, title: "451 градус по Фаренгейту", author: "Рэй Брэдбери", category: "Классика", read: "no" },
+      { id: 21, title: "О дивный новый мир", author: "Олдос Хаксли", category: "Классика", read: "no" },
+      { id: 22, title: "Мартин Иден", author: "Джек Лондон", category: "Классика", read: "no" },
+      { id: 23, title: "Морской волк", author: "Джек Лондон", category: "Классика", read: "no" },
+      { id: 24, title: "На Западном фронте без перемен", author: "Эрих Мария Ремарк", category: "Классика", read: "no" },
+      { id: 25, title: "Три товарища", author: "Эрих Мария Ремарк", category: "Классика", read: "no" },
+      { id: 26, title: "Триумфальная арка", author: "Эрих Мария Ремарк", category: "Классика", read: "no" },
+      { id: 27, title: "Старик и море", author: "Эрнест Хемингуэй", category: "Классика", read: "no" },
+      { id: 28, title: "По ком звонит колокол", author: "Эрнест Хемингуэй", category: "Классика", read: "no" },
+      { id: 29, title: "Граф Монте-Кристо", author: "Александр Дюма", category: "Классика", read: "no" },
+      { id: 30, title: "Портрет Дориана Грея", author: "Оскар Уайльд", category: "Классика", read: "no" },
+      { id: 31, title: "Процесс", author: "Франц Кафка", category: "Классика", read: "no" },
+      { id: 32, title: "Посторонний", author: "Альбер Камю", category: "Классика", read: "no" },
+      { id: 33, title: "Чума", author: "Альбер Камю", category: "Классика", read: "no" },
+      { id: 34, title: "Сто лет одиночества", author: "Габриэль Гарсиа Маркес", category: "Классика", read: "no" },
+      { id: 35, title: "Над пропастью во ржи", author: "Джером Сэлинджер", category: "Классика", read: "no" },
+      { id: 36, title: "Убить пересмешника", author: "Харпер Ли", category: "Классика", read: "no" },
+      { id: 37, title: "Великий Гэтсби", author: "Фрэнсис Скотт Фицджеральд", category: "Классика", read: "no" },
+      { id: 38, title: "Повелитель мух", author: "Уильям Голдинг", category: "Классика", read: "no" },
+      { id: 39, title: "Цветы для Элджернона", author: "Дэниел Киз", category: "Классика", read: "no" },
+      { id: 40, title: "Фауст", author: "Иоганн Вольфганг фон Гёте", category: "Классика", read: "no" },
+      { id: 41, title: "Божественная комедия", author: "Данте Алигьери", category: "Классика", read: "no" },
+      { id: 42, title: "Гамлет", author: "Уильям Шекспир", category: "Классика", read: "no" },
+      { id: 43, title: "Дон Кихот", author: "Мигель де Сервантес", category: "Классика", read: "no" },
+      { id: 44, title: "Отверженные", author: "Виктор Гюго", category: "Классика", read: "no" },
+      { id: 45, title: "Красное и чёрное", author: "Стендаль", category: "Классика", read: "no" },
+
+      // --- СТРАТЕГИЯ И ВЛАСТЬ (46–62) ---
+      { id: 46, title: "48 законов власти", author: "Роберт Грин", category: "Стратегия и власть", read: "no" },
+      { id: 47, title: "33 стратегии войны", author: "Роберт Грин", category: "Стратегия и власть", read: "no" },
+      { id: 48, title: "Законы человеческой природы", author: "Роберт Грин", category: "Стратегия и власть", read: "no" },
+      { id: 49, title: "Государь", author: "Никколо Макиавелли", category: "Стратегия и власть", read: "no" },
+      { id: 50, title: "Искусство войны", author: "Сунь-цзы", category: "Стратегия и власть", read: "no" },
+      { id: 51, title: "О войне", author: "Карл фон Клаузевиц", category: "Стратегия и власть", read: "no" },
+      { id: 52, title: "Книга пяти колец", author: "Миямото Мусаси", category: "Стратегия и власть", read: "no" },
+      { id: 53, title: "Наедине с собой (Размышления)", author: "Марк Аврелий", category: "Стратегия и власть", read: "no" },
+      { id: 54, title: "Нравственные письма к Луцилию", author: "Сенека", category: "Стратегия и власть", read: "no" },
+      { id: 55, title: "Антихрупкость", author: "Нассим Николас Талеб", category: "Стратегия и власть", read: "no" },
+      { id: 56, title: "Чёрный лебедь", author: "Нассим Николас Талеб", category: "Стратегия и власть", read: "no" },
+      { id: 57, title: "Рискуя собственной шкурой", author: "Нассим Николас Талеб", category: "Стратегия и власть", read: "no" },
+      { id: 58, title: "Великая шахматная доска", author: "Збигнев Бжезинский", category: "Стратегия и власть", read: "no" },
+      { id: 59, title: "Дипломатия", author: "Генри Киссинджер", category: "Стратегия и власть", read: "no" },
+      { id: 60, title: "Мировой порядок", author: "Генри Киссинджер", category: "Стратегия и власть", read: "no" },
+      { id: 61, title: "Столкновение цивилизаций", author: "Сэмюэл Хантингтон", category: "Стратегия и власть", read: "no" },
+      { id: 62, title: "От нуля к единице", author: "Питер Тиль", category: "Стратегия и власть", read: "no" },
+
+      // --- ИСТОРИЯ (63–82) ---
+      { id: 63, title: "Sapiens. Краткая история человечества", author: "Юваль Ной Харари", category: "История", read: "no" },
+      { id: 64, title: "Homo Deus. Краткая история будущего", author: "Юваль Ной Харари", category: "История", read: "no" },
+      { id: 65, title: "Ружья, микробы и сталь", author: "Джаред Даймонд", category: "История", read: "no" },
+      { id: 66, title: "Коллапс", author: "Джаред Даймонд", category: "История", read: "no" },
+      { id: 67, title: "Звёздные часы человечества", author: "Стефан Цвейг", category: "История", read: "no" },
+      { id: 68, title: "История (в 9 книгах)", author: "Геродот", category: "История", read: "no" },
+      { id: 69, title: "История Пелопоннесской войны", author: "Фукидид", category: "История", read: "no" },
+      { id: 70, title: "Сравнительные жизнеописания", author: "Плутарх", category: "История", read: "no" },
+      { id: 71, title: "Записки о Галльской войне", author: "Гай Юлий Цезарь", category: "История", read: "no" },
+      { id: 72, title: "Анналы", author: "Корнелий Тацит", category: "История", read: "no" },
+      { id: 73, title: "История упадка и разрушения Римской империи", author: "Эдвард Гиббон", category: "История", read: "no" },
+      { id: 74, title: "Вторая мировая война", author: "Уинстон Черчилль", category: "История", read: "no" },
+      { id: 75, title: "Почему одни страны богатые, а другие бедные", author: "Дарон Аджемоглу, Джеймс Робинсон", category: "История", read: "no" },
+      { id: 76, title: "Взлёт и падение великих держав", author: "Пол Кеннеди", category: "История", read: "no" },
+      { id: 77, title: "Шёлковый путь. Дорога тканей, рабов, идей и религий", author: "Питер Франкопан", category: "История", read: "no" },
+      { id: 78, title: "Постижение истории", author: "Арнольд Тойнби", category: "История", read: "no" },
+      { id: 79, title: "Восстание масс", author: "Хосе Ортега-и-Гассет", category: "История", read: "no" },
+      { id: 80, title: "Происхождение политического порядка", author: "Фрэнсис Фукуяма", category: "История", read: "no" },
+      { id: 81, title: "Осень Средневековья", author: "Йохан Хёйзинга", category: "История", read: "no" },
+      { id: 82, title: "Апология истории", author: "Марк Блок", category: "История", read: "no" },
+
+      // --- ПСИХОЛОГИЯ И МЫШЛЕНИЕ (83–100) ---
+      { id: 83, title: "Сказать жизни «Да!»: психолог в концлагере", author: "Виктор Франкл", category: "Психология и мышление", read: "no" },
+      { id: 84, title: "Думай медленно… решай быстро", author: "Даниэль Канеман", category: "Психология и мышление", read: "no" },
+      { id: 85, title: "Игры, в которые играют люди", author: "Эрик Берн", category: "Психология и мышление", read: "no" },
+      { id: 86, title: "Люди, которые играют в игры", author: "Эрик Берн", category: "Психология и мышление", read: "no" },
+      { id: 87, title: "Психология влияния", author: "Роберт Чалдини", category: "Психология и мышление", read: "no" },
+      { id: 88, title: "Атомные привычки", author: "Джеймс Клир", category: "Психология и мышление", read: "no" },
+      { id: 89, title: "Поток. Психология оптимального переживания", author: "Михай Чиксентмихайи", category: "Психология и мышление", read: "no" },
+      { id: 90, title: "Искусство любить", author: "Эрих Фромм", category: "Психология и мышление", read: "no" },
+      { id: 91, title: "Бегство от свободы", author: "Эрих Фромм", category: "Психология и мышление", read: "no" },
+      { id: 92, title: "Человек в поисках смысла", author: "Карл Густав Юнг", category: "Психология и мышление", read: "no" },
+      { id: 93, title: "Введение в психоанализ", author: "Зигмунд Фрейд", category: "Психология и мышление", read: "no" },
+      { id: 94, title: "Как завоёвывать друзей и оказывать влияние на людей", author: "Дейл Карнеги", category: "Психология и мышление", read: "no" },
+      { id: 95, title: "7 навыков высокоэффективных людей", author: "Стивен Кови", category: "Психология и мышление", read: "no" },
+      { id: 96, title: "Психология толп", author: "Гюстав Лебон", category: "Психология и мышление", read: "no" },
+      { id: 97, title: "Гибкое сознание", author: "Кэрол Дуэк", category: "Психология и мышление", read: "no" },
+      { id: 98, title: "Сила воли. Как развить и укрепить", author: "Келли Макгонигал", category: "Психология и мышление", read: "no" },
+      { id: 99, title: "Эго — это враг", author: "Райан Холидей", category: "Психология и мышление", read: "no" },
+      { id: 100, title: "Препятствие как путь", author: "Райан Холидей", category: "Психология и мышление", read: "no" }
+    ];
+
+    const palettes = {
+      "Классика": [
+        "linear-gradient(155deg, #2b3a55, #182030)",
+        "linear-gradient(155deg, #3a4f7a, #1d2840)",
+        "linear-gradient(155deg, #4a3f6b, #231d36)"
+      ],
+      "Стратегия и власть": [
+        "linear-gradient(155deg, #6b1d28, #2e0b10)",
+        "linear-gradient(155deg, #7c2d12, #361206)",
+        "linear-gradient(155deg, #5c1a33, #260914)"
+      ],
+      "История": [
+        "linear-gradient(155deg, #78531b, #362409)",
+        "linear-gradient(155deg, #6e4726, #2e1c0d)",
+        "linear-gradient(155deg, #5c4b19, #261f09)"
+      ],
+      "Психология и мышление": [
+        "linear-gradient(155deg, #1b5e63, #0b292c)",
+        "linear-gradient(155deg, #1e4d6b, #0c2230)",
+        "linear-gradient(155deg, #235949, #0e261f)"
+      ]
+    };
+
+    const isBookRead = (val) => {
+      if (typeof val === "boolean") return val;
+      if (typeof val === "string") {
+        const clean = val.trim().toLowerCase();
+        return clean === "yes" || clean === "true" || clean === "да" || clean === "+";
+      }
+      return false;
+    };
+
+    const getCoverStyle = (book, done) => {
+      if (done) {
+        return "linear-gradient(155deg, #238636, #113b1a)";
+      }
+      const list = palettes[book.category] || ["linear-gradient(155deg, #374151, #111827)"];
+      return list[book.id % list.length];
+    };
+
+    let currentStatus = "all";
+    let currentCategory = "Все";
+    let searchQuery = "";
+
+    const grid = document.getElementById("booksGrid");
+    const counter = document.getElementById("counter");
+    const progressBar = document.getElementById("progressBar");
+    const searchInput = document.getElementById("searchInput");
+
+    function updateProgress() {
+      const total = books.length;
+      const done = books.filter((b) => isBookRead(b.read)).length;
+      const percent = Math.round((done / total) * 100);
+      counter.textContent = `${done} / ${total} (${percent}%)`;
+      progressBar.style.width = `${percent}%`;
+    }
+
+    function renderBooks() {
+      const q = searchQuery.toLowerCase().trim();
+
+      const filtered = books.filter((book) => {
+        const done = isBookRead(book.read);
+        if (currentStatus === "read" && !done) return false;
+        if (currentStatus === "unread" && done) return false;
+        if (currentCategory !== "Все" && book.category !== currentCategory) return false;
+        if (
+          q &&
+          !book.title.toLowerCase().includes(q) &&
+          !book.author.toLowerCase().includes(q)
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty">По этому фильтру ничего не найдено</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((book) => {
+          const done = isBookRead(book.read);
+          const bg = getCoverStyle(book, done);
+
+          return `
+            <div class="card ${done ? "done" : ""}">
+              <div class="cover" style="background: ${bg}">
+                <div class="cover-top">
+                  <span>#${String(book.id).padStart(2, "0")}</span>
+                  <span>${done ? "✓" : "✦"}</span>
+                </div>
+                <div class="cover-title">${book.title}</div>
+                <div class="cover-bottom">${book.author}</div>
+              </div>
+              <div class="info">
+                <div class="meta">
+                  <span class="category">${book.category}</span>
+                  <span class="status">${done ? "Прочитано" : "В планах"}</span>
+                </div>
+                <div class="title">${book.title}</div>
+                <div class="author">${book.author}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("statusFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn");
+      if (!btn) return;
+      document.querySelectorAll("#statusFilters .btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentStatus = btn.dataset.filter;
+      renderBooks();
+    });
+
+    document.getElementById("categoryFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn");
+      if (!btn) return;
+      document.querySelectorAll("#categoryFilters .btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentCategory = btn.dataset.cat;
+      renderBooks();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderBooks();
+    });
+
+    updateProgress();
+    renderBooks();
+  </script>
+</body>
+</html>
